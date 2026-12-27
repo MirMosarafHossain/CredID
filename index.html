@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CredID — Universal Smart Digital Career ID</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js library for generating real scannable QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900 relative overflow-x-hidden">
+
+  <!-- Full-Viewport Live Animated 3D Background Canvas -->
+  <canvas id="bg-3d-canvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-mono shadow-xl">
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">C</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900">Cred<span class="text-blue-600">ID</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Public Beta</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-full border border-slate-200">
+        <button id="btn-mode-builder" onclick="switchView('builder')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-blue-600 text-white shadow-sm cursor-pointer">
+          Card Builder
+        </button>
+        <button id="btn-mode-public" onclick="switchView('public')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+          Scan Preview
+        </button>
+      </div>
+
+      <button onclick="downloadVCard()" class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border border-slate-300 text-slate-700 bg-white hover:border-blue-600 hover:text-blue-600 transition-all cursor-pointer">
+        <span>Save Contact (.vcf)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: BUILDER (LEFT FORM + RIGHT STICKY 3D FLIP SMART ID CARD)      -->
+  <!-- ===================================================================== -->
+  <main id="view-builder" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div class="mb-8 space-y-2 text-center lg:text-left">
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        Create your <span class="text-blue-600">Smart Digital ID</span> Card
+      </h1>
+      <p class="text-sm text-slate-600 max-w-2xl">
+        One scannable 3D QR card for your resume, verified certificates, and connected profiles. Upload your photo to see it fill the entire front of the card.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Left Column: Editor Tabs & Forms (7 cols) -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Tab Bar -->
+        <div class="flex flex-wrap gap-2">
+          <button id="tab-profile" onclick="switchTab('profile')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all cursor-pointer">
+            1. Profile Details
+          </button>
+          <button id="tab-accounts" onclick="switchTab('accounts')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-400 hover:text-blue-600 transition-all cursor-pointer">
+            2. Connected Accounts
+          </button>
+          <button id="tab-certs" onclick="switchTab('certs')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-400 hover:text-blue-600 transition-all cursor-pointer">
+            3. Certificates (<span id="cert-tab-count">3</span>)
+          </button>
+        </div>
+
+        <!-- TAB 1: PROFILE DETAILS -->
+        <div id="panel-profile" class="panel-clean rounded-2xl p-5 sm:p-6 space-y-5">
+          <!-- Photo Upload Strip -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-3.5">
+              <img id="form-photo-preview" src="https://placehold.co/160x160/0F172A/60A5FA?text=AR" alt="Preview" class="w-14 h-14 rounded-xl object-cover object-top border border-slate-300 bg-slate-900 shrink-0" />
+              <div>
+                <div class="text-xs font-bold text-slate-900">Card Front Portrait Photo</div>
+                <div class="text-[11px] text-slate-500">Fills the entire front face of your 3D ID card</div>
+              </div>
+            </div>
+            <label class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition shrink-0">
+              <span>Upload Photo</span>
+              <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Full Name</label>
+              <input id="in-name" type="text" value="Alex Rivera" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Title / Role</label>
+              <input id="in-role" type="text" value="Software Engineer &amp; AI Builder" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">College / Company</label>
+              <input id="in-college" type="text" value="State University (B.Sc Computer Science)" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Status Badge</label>
+              <select id="in-status" onchange="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                <option value="Open to Work">Open to Work</option>
+                <option value="Seeking Internship">Seeking Internship</option>
+                <option value="Available for Freelance">Available for Freelance</option>
+                <option value="Student">Student</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Email</label>
+                <label class="inline-flex items-center gap-1.5 text-[10px] font-mono text-blue-600 cursor-pointer">
+                  <input id="priv-email" type="checkbox" checked onchange="updateLive()" class="accent-blue-600" />
+                  Public
+                </label>
+              </div>
+              <input id="in-email" type="email" value="alex.rivera@example.com" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Country</label>
+              <select id="in-country" onchange="onCountryChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                <option value="India" data-code="+91" selected>India (+91)</option>
+                <option value="United States" data-code="+1">United States (+1)</option>
+                <option value="United Kingdom" data-code="+44">United Kingdom (+44)</option>
+                <option value="Bangladesh" data-code="+880">Bangladesh (+880)</option>
+                <option value="Canada" data-code="+1">Canada (+1)</option>
+                <option value="Australia" data-code="+61">Australia (+61)</option>
+                <option value="United Arab Emirates" data-code="+971">United Arab Emirates (+971)</option>
+                <option value="Singapore" data-code="+65">Singapore (+65)</option>
+                <option value="Germany" data-code="+49">Germany (+49)</option>
+                <option value="France" data-code="+33">France (+33)</option>
+                <option value="Japan" data-code="+81">Japan (+81)</option>
+                <option value="Pakistan" data-code="+92">Pakistan (+92)</option>
+                <option value="Nepal" data-code="+977">Nepal (+977)</option>
+                <option value="Sri Lanka" data-code="+94">Sri Lanka (+94)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-mono uppercase tracking-wider text-slate-500">City</label>
+                <label class="inline-flex items-center gap-1.5 text-[10px] font-mono text-blue-600 cursor-pointer">
+                  <input id="priv-location" type="checkbox" checked onchange="updateLive()" class="accent-blue-600" />
+                  Public
+                </label>
+              </div>
+              <input id="in-location" type="text" value="Kolkata" placeholder="Enter your city" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Phone Number</label>
+                <label class="inline-flex items-center gap-1.5 text-[10px] font-mono text-blue-600 cursor-pointer">
+                  <input id="priv-phone" type="checkbox" checked onchange="updateLive()" class="accent-blue-600" />
+                  Public
+                </label>
+              </div>
+              <div class="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100">
+                <span id="phone-code-badge" class="inline-flex items-center px-3 bg-slate-200/70 text-slate-700 font-mono text-xs font-bold border-r border-slate-200 shrink-0">+91</span>
+                <input id="in-phone" type="tel" value="" placeholder="9876543210" oninput="updateLive()" class="w-full px-3 py-2.5 bg-transparent text-sm text-slate-900 focus:outline-none" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Short Bio</label>
+              <textarea id="in-bio" rows="2" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 resize-none">Passionate full-stack developer building scalable web applications, AI tools, and clean user experiences.</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">QR Profile URL (Scannable Link)</label>
+              <input id="in-url" type="url" value="https://credid.app/u/alexrivera" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/60 border border-blue-200 text-sm font-mono text-blue-700 focus:bg-white focus:outline-none focus:border-blue-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CONNECTED ACCOUNTS -->
+        <div id="panel-accounts" class="panel-clean rounded-2xl p-5 sm:p-6 space-y-4 hidden">
+          <div class="space-y-1">
+            <h2 class="text-base font-bold text-slate-900">Connected Platforms &amp; Profiles</h2>
+            <p class="text-xs text-slate-500">Select where you have an account, edit links, or add your own custom profile.</p>
+          </div>
+
+          <!-- Add Custom Account Form -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <input id="new-acc-name" type="text" placeholder="Platform / Label (e.g. Portfolio, Kaggle)" class="sm:col-span-4 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input id="new-acc-url" type="url" placeholder="https://your-link.com" class="sm:col-span-6 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600" />
+            <button onclick="addCustomAccount()" class="sm:col-span-2 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition cursor-pointer">
+              + Add
+            </button>
+          </div>
+
+          <div id="accounts-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 3: CERTIFICATES MANAGER -->
+        <div id="panel-certs" class="panel-clean rounded-2xl p-5 sm:p-6 space-y-5 hidden">
+          <div class="space-y-1">
+            <h2 class="text-base font-bold text-slate-900">Verified Certificates</h2>
+            <p class="text-xs text-slate-500">Add certificates from Coursera, Google, IBM, Microsoft, Unstop, or your university.</p>
+          </div>
+
+          <!-- Add New Certificate Form -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <input id="new-cert-title" type="text" placeholder="Certificate Title" class="sm:col-span-5 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input id="new-cert-issuer" type="text" placeholder="Issuer (e.g. Google)" class="sm:col-span-3 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input id="new-cert-date" type="text" placeholder="Date (2026)" class="sm:col-span-2 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-600" />
+            <button onclick="addCertificate()" class="sm:col-span-2 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition cursor-pointer">
+              + Add
+            </button>
+          </div>
+
+          <!-- Certificates List -->
+          <div id="builder-certs-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Sticky Live 3D Flip Smart ID Card (5 cols) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-center gap-5">
+        <div class="w-full max-w-[360px] flex items-center justify-between text-xs font-mono text-slate-500">
+          <span>LIVE 3D PREVIEW</span>
+          <button onclick="toggleFlip()" class="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer">
+            ↻ Flip Card
+          </button>
+        </div>
+
+        <!-- 3D Flip Card Container -->
+        <div class="id-perspective w-full max-w-[360px] h-[510px] cursor-pointer" onclick="toggleFlip()">
+          <div id="id-card-inner" class="id-card-inner">
+
+            <!-- FRONT FACE (FULL-BLEED PORTRAIT PHOTO + TEXT OVERLAY) -->
+            <div class="id-face id-card-surface overflow-hidden flex flex-col justify-between text-white">
+              <!-- Full-Bleed Background Photo -->
+              <img
+                id="card-photo"
+                src="https://placehold.co/480x680/0F172A/60A5FA?text=Upload+Your+Photo"
+                alt="ID Photo"
+                class="absolute inset-0 w-full h-full object-cover object-top"
+              />
+
+              <!-- Subtle Top Gradient -->
+              <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-slate-950/75 via-slate-950/35 to-transparent"></div>
+
+              <!-- Smooth Bottom Dark-Slate Gradient Overlay for Readable Text -->
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent"></div>
+
+              <!-- Card Top Strip -->
+              <div class="relative z-10 flex items-center justify-between p-5">
+                <span class="font-extrabold text-sm tracking-tight text-white drop-shadow">Cred<span class="text-blue-400">ID</span><span class="text-blue-400">.</span></span>
+                <span id="card-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 backdrop-blur-md">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Open to Work
+                </span>
+              </div>
+
+              <!-- Bottom Overlay Details -->
+              <div class="relative z-10 p-5 pt-2 space-y-3 text-left">
+                <div class="space-y-0.5">
+                  <h2 id="card-name" class="text-2xl font-extrabold text-white tracking-tight drop-shadow">Alex Rivera</h2>
+                  <p id="card-role" class="text-xs font-mono text-blue-300 font-semibold drop-shadow">Software Engineer &amp; AI Builder</p>
+                  <p id="card-college" class="text-[11px] text-slate-200/90 leading-snug drop-shadow">State University (B.Sc Computer Science)</p>
+                </div>
+
+                <div class="w-full grid grid-cols-2 gap-2.5 text-center">
+                  <div class="rounded-xl bg-slate-950/55 border border-white/20 backdrop-blur-md py-2">
+                    <div id="card-cert-count" class="text-base font-extrabold text-white leading-tight">3</div>
+                    <div class="text-[9px] font-mono text-blue-200 uppercase tracking-wider">Certificates</div>
+                  </div>
+                  <div class="rounded-xl bg-slate-950/55 border border-white/20 backdrop-blur-md py-2">
+                    <div id="card-acc-count" class="text-base font-extrabold text-white leading-tight">4</div>
+                    <div class="text-[9px] font-mono text-blue-200 uppercase tracking-wider">Profiles</div>
+                  </div>
+                </div>
+
+                <!-- Bottom Strip -->
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-200 pt-2 border-t border-white/20">
+                  <span id="card-location">San Francisco, CA</span>
+                  <span class="text-blue-300 font-semibold">Tap to scan QR →</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- BACK FACE (QR CODE) — SAME EXACT SIZE & POSITION -->
+            <div class="id-face id-back id-card-surface p-6 flex flex-col justify-between items-center text-center text-white overflow-hidden">
+              <div class="relative z-10 w-full flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-slate-300">One-Scan Career Hub</span>
+                <span class="text-[10px] font-mono text-emerald-400 font-semibold">● VERIFIED</span>
+              </div>
+
+              <div class="relative z-10 space-y-4 my-auto">
+                <div class="p-3.5 rounded-2xl bg-white shadow-2xl inline-block">
+                  <div id="qrcode"></div>
+                </div>
+                <div class="space-y-1">
+                  <h3 id="card-back-name" class="text-base font-bold text-white">Alex Rivera</h3>
+                  <p class="text-[11px] font-mono text-slate-300">Scan with any phone camera to view Resume, Certificates &amp; Links</p>
+                </div>
+              </div>
+
+              <div class="relative z-10 w-full pt-3 border-t border-white/15 text-[10px] font-mono text-blue-300 truncate" id="card-back-url">
+                https://credid.app/u/alexrivera
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Quick Actions under Card -->
+        <div class="w-full max-w-[360px] grid grid-cols-2 gap-3">
+          <button onclick="switchView('public')" class="py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition cursor-pointer">
+            Open Scan View
+          </button>
+          <button onclick="downloadVCard()" class="py-2.5 px-4 rounded-xl bg-white border border-slate-300 text-slate-800 hover:border-blue-600 hover:text-blue-600 font-semibold text-xs transition cursor-pointer">
+            Save Contact
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PUBLIC SCAN PROFILE (WHAT RECRUITERS SEE AFTER SCANNING QR)   -->
+  <!-- ===================================================================== -->
+  <main id="view-public" class="relative z-10 hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <!-- Top Banner -->
+    <div class="flex items-center justify-between text-xs font-mono">
+      <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">● Public Scan Profile Preview</span>
+      <button onclick="switchView('builder')" class="text-blue-600 hover:underline font-semibold cursor-pointer">← Back to Builder</button>
+    </div>
+
+    <!-- Profile Hero Card -->
+    <div class="id-card-surface rounded-3xl p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row items-center gap-6 text-white">
+      <img id="pub-photo" src="https://placehold.co/180x180/EFF6FF/1D4ED8?text=AR" alt="Profile" class="w-28 h-28 rounded-full object-cover object-top border-2 border-white shadow-md shrink-0" />
+      <div class="space-y-2 flex-1">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <h1 id="pub-name" class="text-2xl sm:text-3xl font-extrabold text-white">Alex Rivera</h1>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/30 text-blue-100 border border-blue-300/40">Verified</span>
+        </div>
+        <p id="pub-role" class="text-sm font-mono text-blue-200">Software Engineer &amp; AI Builder</p>
+        <p id="pub-bio" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1 text-[11px] font-mono text-slate-300">
+          <span id="pub-college"></span>
+          <span id="pub-location-wrap">• <span id="pub-location"></span></span>
+          <span id="pub-email-wrap">• <span id="pub-email"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button onclick="downloadVCard()" class="py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+        Save Contact (.vcf)
+      </button>
+      <a id="pub-website-btn" href="https://credid.app/u/alexrivera" target="_blank" rel="noopener" class="py-3 rounded-2xl bg-white border border-slate-300 text-slate-900 hover:border-blue-600 hover:text-blue-600 font-semibold text-sm text-center transition">
+        Visit Full Portfolio →
+      </a>
+    </div>
+
+    <!-- Connected Accounts Section -->
+    <div class="panel-clean rounded-2xl p-6 space-y-4">
+      <h2 class="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Connected Accounts &amp; Profiles</h2>
+      <div id="pub-accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+
+    <!-- Verified Certificates Section -->
+    <div class="panel-clean rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Verified Certificates</h2>
+        <span id="pub-cert-total" class="text-xs font-mono text-slate-500">0 Total</span>
+      </div>
+      <div id="pub-certs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </main>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
