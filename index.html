@@ -83,7 +83,7 @@
           <!-- Photo Upload Strip -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div class="flex items-center gap-3.5">
-              <img id="form-photo-preview" src="https://placehold.co/160x160/0F172A/60A5FA?text=AR" alt="Preview" class="w-14 h-14 rounded-xl object-cover object-top border border-slate-300 bg-slate-900 shrink-0" />
+              <img id="form-photo-preview" src="https://placehold.co/160x160/0F172A/60A5FA?text=ID" alt="Preview" class="w-14 h-14 rounded-xl object-cover object-top border border-slate-300 bg-slate-900 shrink-0" />
               <div>
                 <div class="text-xs font-bold text-slate-900">Card Front Portrait Photo</div>
                 <div class="text-[11px] text-slate-500">Fills the entire front face of your 3D ID card</div>
@@ -98,15 +98,15 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Full Name</label>
-              <input id="in-name" type="text" value="Alex Rivera" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+              <input id="in-name" type="text" value="" placeholder="Enter your full name" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
             </div>
             <div>
               <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Title / Role</label>
-              <input id="in-role" type="text" value="Software Engineer &amp; AI Builder" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+              <input id="in-role" type="text" value="" placeholder="e.g. Software Developer / Student" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
             </div>
             <div>
               <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">College / Company</label>
-              <input id="in-college" type="text" value="State University (B.Sc Computer Science)" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+              <input id="in-college" type="text" value="" placeholder="e.g. Your University or Company" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
             </div>
             <div>
               <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Status Badge</label>
@@ -125,7 +125,7 @@
                   Public
                 </label>
               </div>
-              <input id="in-email" type="email" value="alex.rivera@example.com" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+              <input id="in-email" type="email" value="" placeholder="you@example.com" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
             </div>
             <div>
               <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Country</label>
@@ -154,7 +154,7 @@
                   Public
                 </label>
               </div>
-              <input id="in-location" type="text" value="Kolkata" placeholder="Enter your city" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+              <input id="in-location" type="text" value="" placeholder="Enter your city" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
             </div>
             <div>
               <div class="flex items-center justify-between mb-1.5">
@@ -171,11 +171,11 @@
             </div>
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">Short Bio</label>
-              <textarea id="in-bio" rows="2" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 resize-none">Passionate full-stack developer building scalable web applications, AI tools, and clean user experiences.</textarea>
+              <textarea id="in-bio" rows="2" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 resize-none" placeholder="Write a short bio about yourself..."></textarea>
             </div>
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">QR Profile URL (Scannable Link)</label>
-              <input id="in-url" type="url" value="https://credid.app/u/alexrivera" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/60 border border-blue-200 text-sm font-mono text-blue-700 focus:bg-white focus:outline-none focus:border-blue-600" />
+              <input id="in-url" type="url" value="" placeholder="https://your-portfolio-or-link.com" oninput="updateLive()" class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/60 border border-blue-200 text-sm font-mono text-blue-700 focus:bg-white focus:outline-none focus:border-blue-600" />
             </div>
           </div>
         </div>
@@ -262,9 +262,9 @@
               <!-- Bottom Overlay Details -->
               <div class="relative z-10 p-5 pt-2 space-y-3 text-left">
                 <div class="space-y-0.5">
-                  <h2 id="card-name" class="text-2xl font-extrabold text-white tracking-tight drop-shadow">Alex Rivera</h2>
-                  <p id="card-role" class="text-xs font-mono text-blue-300 font-semibold drop-shadow">Software Engineer &amp; AI Builder</p>
-                  <p id="card-college" class="text-[11px] text-slate-200/90 leading-snug drop-shadow">State University (B.Sc Computer Science)</p>
+                  <h2 id="card-name" class="text-2xl font-extrabold text-white tracking-tight drop-shadow">Your Name</h2>
+                  <p id="card-role" class="text-xs font-mono text-blue-300 font-semibold drop-shadow">Your Title / Role</p>
+                  <p id="card-college" class="text-[11px] text-slate-200/90 leading-snug drop-shadow">College / Company</p>
                 </div>
 
                 <div class="w-full grid grid-cols-2 gap-2.5 text-center">
@@ -280,7 +280,7 @@
 
                 <!-- Bottom Strip -->
                 <div class="flex items-center justify-between text-[10px] font-mono text-slate-200 pt-2 border-t border-white/20">
-                  <span id="card-location">San Francisco, CA</span>
+                  <span id="card-location">Your City</span>
                   <span class="text-blue-300 font-semibold">Tap to scan QR →</span>
                 </div>
               </div>
@@ -298,13 +298,13 @@
                   <div id="qrcode"></div>
                 </div>
                 <div class="space-y-1">
-                  <h3 id="card-back-name" class="text-base font-bold text-white">Alex Rivera</h3>
+                  <h3 id="card-back-name" class="text-base font-bold text-white">Your Name</h3>
                   <p class="text-[11px] font-mono text-slate-300">Scan with any phone camera to view Resume, Certificates &amp; Links</p>
                 </div>
               </div>
 
               <div class="relative z-10 w-full pt-3 border-t border-white/15 text-[10px] font-mono text-blue-300 truncate" id="card-back-url">
-                https://credid.app/u/alexrivera
+                https://credid-eight.vercel.app
               </div>
             </div>
 
@@ -336,10 +336,10 @@
 
     <!-- Profile Hero Card -->
     <div class="id-card-surface rounded-3xl p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row items-center gap-6 text-white">
-      <img id="pub-photo" src="https://placehold.co/180x180/EFF6FF/1D4ED8?text=AR" alt="Profile" class="w-28 h-28 rounded-full object-cover object-top border-2 border-white shadow-md shrink-0" />
+      <img id="pub-photo" src="https://placehold.co/180x180/EFF6FF/1D4ED8?text=ID" alt="Profile" class="w-28 h-28 rounded-full object-cover object-top border-2 border-white shadow-md shrink-0" />
       <div class="space-y-2 flex-1">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <h1 id="pub-name" class="text-2xl sm:text-3xl font-extrabold text-white">Alex Rivera</h1>
+          <h1 id="pub-name" class="text-2xl sm:text-3xl font-extrabold text-white">Your Name</h1>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/30 text-blue-100 border border-blue-300/40">Verified</span>
         </div>
         <p id="pub-role" class="text-sm font-mono text-blue-200">Software Engineer &amp; AI Builder</p>
